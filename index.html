@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BinAudit — Campus Waste Sorting Coach + Contamination Audit</title>
+<meta name="description" content="Search where campus items go, play the sorting quiz, audit real bins for contamination, diversion and CO2e, and print bin signage. Works offline.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">♻ Arbiter Hacks V1 · Rethinking Waste</p>
+    <h1>BinAudit</h1>
+    <p class="sub">Campus waste sorting coach <span>+</span> contamination audit.<br>
+    Most campus recycling fails for one boring reason: the wrong thing in the wrong bin.
+    BinAudit teaches the right bin in 5 seconds — then proves whether it worked, bin by bin.</p>
+    <div class="hero-stats" id="heroStats"></div>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#search">🔎 Where does it go?</a>
+      <a href="#quiz">🎯 Quiz</a>
+      <a href="#decide">🧭 Decision helper</a>
+      <a href="#audit">📋 Bin audit</a>
+      <a href="#signage">🖨 Print signage</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section id="search" class="card">
+  <h2>🔎 Where does this go?</h2>
+  <p class="muted">Search <span id="itemCount"></span> common campus items. Rules vary by campus — the “why” tells you what to check locally.</p>
+  <div class="row">
+    <input id="q" type="search" placeholder="Try: coffee cup, battery, pizza box, vape…" aria-label="Search items" autocomplete="off">
+  </div>
+  <div class="chips" id="streamChips" role="group" aria-label="Filter by stream"></div>
+  <p class="muted small" id="resultCount" aria-live="polite"></p>
+  <div class="grid" id="results"></div>
+</section>
+
+<section id="quiz" class="card">
+  <h2>🎯 Quiz — where does this go?</h2>
+  <p class="muted">Ten points per correct bin. Streaks count. This is the 60-second training a new student actually finishes.</p>
+  <div class="quiz-box">
+    <div class="quiz-meta"><span id="quizScore">Score 0</span><span id="quizStreak">Streak 0</span><span id="quizBest"></span></div>
+    <p class="quiz-q" id="quizItem">Press start</p>
+    <div class="quiz-btns" id="quizBtns"></div>
+    <p id="quizFeedback" aria-live="polite"></p>
+    <div class="row"><button class="primary" id="quizStart">Start / next item</button>
+    <button id="quizReset">Reset score</button></div>
+    <p class="muted small" id="quizGrade"></p>
+  </div>
+</section>
+
+<section id="decide" class="card">
+  <h2>🧭 Not in the list? Decision helper</h2>
+  <p class="muted">Answer in order — first “yes” wins. This is the same logic printed on the signage.</p>
+  <div id="decideQs"></div>
+  <div class="decide-out" id="decideOut" aria-live="polite"></div>
+</section>
+
+<section id="audit" class="card">
+  <h2>📋 Bin audit logger</h2>
+  <p class="muted">Stand at a real bin, log what you find. BinAudit computes <strong>contamination %</strong>,
+  <strong>diversion rate</strong>, <strong>capture rate</strong> and a transparent <strong>CO₂e estimate</strong> —
+  the before/after numbers a campus sustainability office needs to justify better signage.</p>
+  <form id="auditForm" class="audit-form">
+    <label>Bin location <input id="binName" value="Cafeteria A" maxlength="60" required></label>
+    <label>This bin is for <select id="binStream"></select></label>
+    <label>Item found <select id="auditItem"></select></label>
+    <label>Qty <input id="auditQty" type="number" min="1" max="999" value="1" required></label>
+    <button class="primary" type="submit">Log item</button>
+  </form>
+  <div class="row">
+    <button id="sampleBtn" type="button">Load sample audit</button>
+    <button id="csvBtn" type="button">⬇ Export audit CSV</button>
+    <button id="clearBtn" type="button" class="danger">Clear audit</button>
+  </div>
+  <div class="stat-grid" id="auditStats"></div>
+  <div class="charts">
+    <figure><figcaption>Contamination by bin (%)</figcaption><canvas id="chartBins" width="520" height="260"></canvas></figure>
+    <figure><figcaption>Items found by bin stream</figcaption><canvas id="chartStreams" width="520" height="260"></canvas></figure>
+  </div>
+  <p class="muted small" id="co2Note"></p>
+  <div class="table-wrap"><table id="auditTable">
+    <thead><tr><th>Bin</th><th>Bin stream</th><th>Item</th><th>Should be</th><th>Qty</th><th>kg</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+</section>
+
+<section id="signage" class="card">
+  <h2>🖨 Printable bin signage</h2>
+  <p class="muted">Pick the streams at this station, add a location, print. Big type, colour-coded, top items per stream, no clip-art soup.</p>
+  <div class="row wrap-row">
+    <label>Location <input id="signLoc" value="Cafeteria A — tray return" maxlength="60"></label>
+    <span id="signChecks"></span>
+    <button class="primary" id="printBtn" type="button">Print sign</button>
+  </div>
+  <div id="signPreview"></div>
+</section>
+
+<footer class="muted small">
+  <p>BinAudit runs fully offline; your audit data stays in this browser (localStorage). Sorting rules vary by campus and hauler — confirm hazardous/e-waste and compost acceptance locally.
+  CO₂e figures are educational estimates with stated factors (see README), not a life-cycle assessment.</p>
+</footer>
+</main>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
